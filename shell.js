@@ -1,4 +1,4 @@
-/* LA/DP site shell: shared nav, footer, tweaks wiring.
+/* LA Development Partners site shell: shared nav, footer, tweaks wiring.
    Loaded after DOM. Populates placeholder elements and manages tweak state. */
 
 (() => {
@@ -49,7 +49,7 @@
       const cur = (currentPage === slug || (currentPage === 'study' && slug === 'works') || (currentPage.startsWith('journal-') && slug === 'journal')) ? ' aria-current="page"' : '';
       return `<a class="nav-overlay-link" href="${h}"${cur}>${t}</a>`;
     }).join('')}
-    <div class="nav-overlay-meta">LA/DP · 001 · EST. MMXXV</div>
+    <div class="nav-overlay-meta">LA Dev Partners · 001 · EST. MMXXV</div>
   `;
   document.body.appendChild(overlay);
 
@@ -67,7 +67,7 @@
         <div class="footer-grid">
           <div>
             <div class="footer-head">A practice in<br/><i>building well.</i></div>
-            <div class="meta" style="margin-top:28px;">LA/DP · 001 · EST. MMXXV</div>
+            <div class="meta" style="margin-top:28px;">LA Dev Partners · 001 · EST. MMXXV</div>
           </div>
           <div>
             <div class="footer-col-title">The Practice</div>

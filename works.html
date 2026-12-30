@@ -205,7 +205,8 @@ const WORK_IMAGES = {
   "001": ["001-1.jpg","001-2.jpg","001-3.jpg","001-4.jpg","001-5.jpg"]
 };
 const small = src => src.replace(/\.jpg$/, '-800.jpg');
-const bothWidths = src => small(src) + ' 800w, ' + src + ' 1600w';
+const middle = src => src.replace(/\.jpg$/, '-1200.jpg');
+const bothWidths = src => small(src) + ' 800w, ' + middle(src) + ' 1200w, ' + src + ' 1600w';
 const CARD_SIZES = '(max-width: 768px) 100vw, 33vw';
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.card[data-work]').forEach(card => {
@@ -217,8 +218,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let idx = 0;
     // Only the first photograph is requested with the page. The rest wait
     // in data-src and are fetched when the visitor turns the slideshow.
-    // Each photograph has an 800 pixel copy beside it (001-1-800.jpg), and
-    // the browser takes whichever of the two fits the card on that screen.
+    // Each photograph has an 800 and a 1200 pixel copy beside it
+    // (001-1-800.jpg, 001-1-1200.jpg), and the browser takes whichever of
+    // the three fits the card on that screen.
     imgs.forEach((src,i) => {
       const im = document.createElement('img');
       im.alt = '';

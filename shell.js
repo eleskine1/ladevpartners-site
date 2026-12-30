@@ -16,6 +16,29 @@
     return p.replace('.html', '');
   })();
 
+  // ── Inquiry source ──────────────────────────────
+  // Notes, for this browser session only, how a visitor first arrived: a
+  // ?src= or utm tag on the link, the first page opened and the site that
+  // referred them. The inquiry form sends it with the note. Nothing is kept
+  // after the tab closes and nothing goes to a third party.
+  try {
+    const clean = v => (v || '').replace(/[^\w .\/:-]/g, '').slice(0, 120);
+    const q = new URLSearchParams(location.search);
+    const tag = clean(q.get('src')) ||
+      ['utm_source', 'utm_medium', 'utm_campaign'].map(k => clean(q.get(k))).filter(Boolean).join(' / ');
+    let seen = null;
+    try { seen = JSON.parse(sessionStorage.getItem('ladp-source') || 'null'); } catch (e) {}
+    if (!seen) {
+      let ref = '';
+      try { const r = new URL(document.referrer); if (r.host !== location.host) ref = clean(r.host); } catch (e) {}
+      seen = { source: tag, landing: clean(location.pathname), referrer: ref };
+      sessionStorage.setItem('ladp-source', JSON.stringify(seen));
+    } else if (!seen.source && tag) {
+      seen.source = tag;
+      sessionStorage.setItem('ladp-source', JSON.stringify(seen));
+    }
+  } catch (e) {}
+
   // ── Nav ─────────────────────────────────────────
   const navHTML = `
     <nav class="nav" aria-label="Primary">

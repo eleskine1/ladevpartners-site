@@ -126,6 +126,9 @@
           <p style="display:none;"><label>Leave this empty: <input name="bot-field"/></label></p>
           <input type="hidden" name="disciplines" id="f-disciplines"/>
           <input type="hidden" name="budget" id="f-budget"/>
+          <input type="hidden" name="source" id="f-source"/>
+          <input type="hidden" name="landing" id="f-landing"/>
+          <input type="hidden" name="referrer" id="f-referrer"/>
           <div class="field"><label>Name <span class="req">*</span></label><input required type="text" name="name" placeholder="Your name"/></div>
           <div class="field right"><label>Email <span class="req">*</span></label><input required type="email" name="email" placeholder="you@domain.com"/></div>
 
@@ -172,7 +175,7 @@
 </section>
 
 <div id="footer-slot"></div>
-<script src="shell.js?v=20261201"></script>
+<script src="shell.js?v=20261229"></script>
 <script>
   document.querySelectorAll('.chips').forEach(group => {
     const single = group.dataset.single === '1';
@@ -191,6 +194,28 @@
     const pick = g => Array.from(document.querySelectorAll('.chips[data-group="' + g + '"] .chip.active')).map(x => x.textContent.trim()).join(', ');
     document.getElementById('f-disciplines').value = pick('discipline');
     document.getElementById('f-budget').value = pick('budget');
+    // How the visitor arrived, as shell.js noted it for this session. If it
+    // noted no tag, read one from this page's own link or from the page of
+    // this site the visitor came from.
+    let seen = {};
+    try { seen = JSON.parse(sessionStorage.getItem('ladp-source') || '{}') || {}; } catch (err) {}
+    if (!seen.source) {
+      const clean = v => (v || '').replace(/[^\w .\/:-]/g, '').slice(0, 120);
+      const tagOf = q => clean(q.get('src')) ||
+        ['utm_source', 'utm_medium', 'utm_campaign'].map(k => clean(q.get(k))).filter(Boolean).join(' / ');
+      let tag = tagOf(new URLSearchParams(location.search));
+      try {
+        const r = new URL(document.referrer);
+        if (r.host === location.host) {
+          if (!tag) tag = tagOf(r.searchParams);
+          if (!seen.landing || seen.landing === clean(location.pathname)) seen.landing = clean(r.pathname);
+        }
+      } catch (err) {}
+      seen.source = tag;
+    }
+    document.getElementById('f-source').value = seen.source || '';
+    document.getElementById('f-landing').value = seen.landing || '';
+    document.getElementById('f-referrer').value = seen.referrer || '';
     const btn = form.querySelector('.submit-btn');
     btn.disabled = true; btn.style.opacity = '.6';
     fetch('/', {

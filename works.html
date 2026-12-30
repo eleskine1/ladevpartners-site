@@ -192,6 +192,9 @@ const WORK_IMAGES = {
   "002": ["002-1.jpg"],
   "001": ["001-1.jpg","001-2.jpg","001-3.jpg","001-4.jpg","001-5.jpg"]
 };
+const small = src => src.replace(/\.jpg$/, '-800.jpg');
+const bothWidths = src => small(src) + ' 800w, ' + src + ' 1600w';
+const CARD_SIZES = '(max-width: 768px) 100vw, 33vw';
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.card[data-work]').forEach(card => {
     const imgs = WORK_IMAGES[card.dataset.work] || [];
@@ -202,10 +205,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let idx = 0;
     // Only the first photograph is requested with the page. The rest wait
     // in data-src and are fetched when the visitor turns the slideshow.
+    // Each photograph has an 800 pixel copy beside it (001-1-800.jpg), and
+    // the browser takes whichever of the two fits the card on that screen.
     imgs.forEach((src,i) => {
       const im = document.createElement('img');
       im.alt = '';
-      if (i===0) { im.loading = 'lazy'; im.src = src; im.classList.add('on'); }
+      im.sizes = CARD_SIZES;
+      if (i===0) { im.loading = 'lazy'; im.srcset = bothWidths(src); im.src = src; im.classList.add('on'); }
       else im.dataset.src = src;
       media.appendChild(im);
     });
@@ -214,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
       imgs.forEach((_,i)=>{ const d=document.createElement('span'); if(i===0)d.classList.add('on'); dots.appendChild(d); });
       media.appendChild(dots);
       const slides = media.querySelectorAll('img');
-      const fetchSlide = im => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } };
+      const fetchSlide = im => { if (im.dataset.src) { im.srcset = bothWidths(im.dataset.src); im.src = im.dataset.src; delete im.dataset.src; } };
       const show = n => {
         const to = (n + imgs.length) % imgs.length;
         const im = slides[to];
@@ -252,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!prev) return;
     prev.classList.remove('placeholder');
     prev.removeAttribute('data-placeholder');
-    prev.style.backgroundImage = "url('" + imgs[0] + "')";
+    prev.style.backgroundImage = "url('" + small(imgs[0]) + "')";
     prev.style.backgroundSize = 'cover';
     prev.style.backgroundPosition = 'center';
     prev.style.boxShadow = '0 8px 30px rgba(20,18,16,.18)';
